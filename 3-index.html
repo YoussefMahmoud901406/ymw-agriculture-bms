@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>زراعة الأنسجة النباتية</title>
+<script>
+/* ===== إعدادات ThingSpeak (غيّر هنا بس) =====
+   اكتب رقم القناة (Channel ID) هنا عشان القراءات الحية تشتغل.
+   لو سيبته فاضي مفيش أي اتصال بالنت. */
+var CONFIG = {
+  THINGSPEAK_CHANNEL_ID: "",   // مثال: "1234567"
+  THINGSPEAK_READ_KEY: "",     // لو القناة خاصة
+  FIELD_TEMP: 1,               // رقم حقل الحرارة
+  FIELD_HUM: 2,                // رقم حقل الرطوبة
+  RESULTS: 60                  // عدد القراءات
+};
+</script>
+<style>
+:root{--b:#0b5ea8;--c:#10b5d6;--g:#3fbf7f;--bg:#eef7fb;--ink:#12324a;--mut:#5b7488;--card:#fff}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Cairo,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8;padding-bottom:76px}
+header{background:linear-gradient(135deg,var(--b),var(--c));color:#fff;padding:18px 16px 20px;display:flex;gap:12px;align-items:center;border-radius:0 0 22px 22px}
+header svg{flex:none;background:#ffffff26;border-radius:14px;padding:4px}
+header h1{font-size:19px;line-height:1.4}header p{font-size:12.5px;opacity:.9}
+main{padding:14px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0b5ea814}
+.card h2{font-size:16px;color:var(--b);margin-bottom:6px}
+.card p,.card li{font-size:14.5px}
+.card ul,.card ol{padding-inline-start:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#e1f4fa;color:var(--b);border-radius:20px;padding:2px 10px;font-size:12.5px}
+.note{background:#fff8e1;border-inline-start:4px solid #f0b429;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.empty{text-align:center;padding:26px 10px}
+.empty svg{margin-bottom:6px}.empty b{display:block;font-size:17px;color:var(--b)}
+.empty span{font-size:13.5px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:16px;padding:12px;text-align:center;box-shadow:0 2px 8px #0b5ea814}
+.stat i{font-style:normal;display:block;font-size:26px;font-weight:700;color:var(--b)}.stat span{font-size:12.5px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:6px;text-align:center;border-bottom:1px solid #e3eef4}th{color:var(--b)}
+.load{display:none;text-align:center;padding:10px;color:var(--mut);font-size:13px}
+.load.on{display:block}.load svg{animation:sw 1.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes sw{50%{transform:rotate(8deg)}}
+.slot{background:repeating-linear-gradient(45deg,#e1f4fa,#e1f4fa 10px,#d3eef6 10px,#d3eef6 20px);border-radius:12px;height:120px;display:flex;align-items:center;justify-content:center;color:var(--b);font-size:13px;margin:8px 0}
+nav{position:fixed;bottom:0;inset-inline:0;background:#fff;display:flex;box-shadow:0 -2px 12px #0b5ea822;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 2px 8px;font:inherit;font-size:12.5px;color:var(--mut)}
+nav button.on{color:var(--b);font-weight:700;box-shadow:inset 0 3px 0 var(--c)}
+</style>
+</head>
+<body>
+<header>
+<svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="30" width="32" height="26" rx="8" fill="#ffffff55" stroke="#fff" stroke-width="2.5"/><rect x="20" y="24" width="24" height="8" rx="3" fill="#fff"/><path d="M32 48V36" stroke="#b9f5d3" stroke-width="3" stroke-linecap="round"/><path d="M32 40c-8 0-9-7-9-9 8 0 9 5 9 9z" fill="#3fbf7f"/><path d="M32 37c0-6 4-9 9-9 0 6-3 9-9 9z" fill="#7be0a8"/><circle cx="24" cy="51" r="1.8" fill="#fff"/><circle cx="39" cy="52" r="1.4" fill="#fff"/></svg>
+<div><h1>زراعة الأنسجة النباتية</h1><p>مراقبة ذكية بـ ESP32 · مشروع مدرسي</p></div>
+</header>
+<main>
+<section id="t0" class="on">
+<div class="card"><h2>🌱 إيه هي زراعة الأنسجة؟</h2><p>تقنية بنزرع فيها جزء صغير من النبات (اسمه explant) في وسط غذائي معقم جوه برطمان، عشان يطلع منه نباتات جديدة متطابقة ومن غير أمراض. العالم بيستخدمها لإنتاج أعداد كبيرة من الشتلات بسرعة وفي مساحة صغيرة.</p>
+<div class="chips"><span class="chip">وسط MS</span><span class="chip">تعقيم</span><span class="chip">22–26°م</span><span class="chip">إضاءة 16/8 ساعة</span></div></div>
+<div class="card"><h2>📟 جهاز المراقبة الذكي</h2><p>لوحة ESP32 مع حساس DHT22 (حرارة ورطوبة) وكاميرا. بتسجل القراءات بشكل دوري، وتبعتها لـ ThingSpeak، وتصوّر النبات كل يوم، وتنبّه لو الحرارة خرجت عن 22–26°م.</p></div>
+<div class="card"><h2>📋 خطة التنفيذ</h2><ol><li>تحضير الوسط (MS + سكروز 30 جم/لتر + أجار 8 جم/لتر، pH ‏5.7–5.8) والتعقيم بالأوتوكلاف.</li><li>اختيار الـ explants وتعقيمها سطحيا.</li><li>الزراعة داخل كابينة التدفق الطبقي ووضع البرطمانات.</li><li>أسبوع مراقبة: معايرة الحساس، قراءة كل 10 دقايق، صورة يومية بنفس الزاوية والإضاءة.</li><li>التحليل: رسم المنحنيات ومقارنتها بالحدود وكتابة اللي اتقاس فعلا بس.</li></ol></div>
+<div class="note">⚠️ الشغل العملي بإشراف المعلم فقط.</div>
+</section>
+
+<section id="t1">
+<div id="load" class="load"><svg width="30" height="30" viewBox="0 0 64 64"><path d="M32 56V34" stroke="#3fbf7f" stroke-width="5" stroke-linecap="round"/><path d="M32 40c-12 0-14-10-14-13 12 0 14 7 14 13z" fill="#3fbf7f"/><path d="M32 34c0-9 6-13 14-13 0 9-5 13-14 13z" fill="#10b5d6"/></svg><div>بنحمّل القراءات…</div></div>
+<div id="empty" class="card empty"><svg width="64" height="64" viewBox="0 0 64 64"><rect x="14" y="28" width="36" height="28" rx="9" fill="#e1f4fa" stroke="#10b5d6" stroke-width="3"/><path d="M32 48V38" stroke="#3fbf7f" stroke-width="3.5" stroke-linecap="round"/><path d="M32 42c-8 0-9-6-9-8 8 0 9 4 9 8z" fill="#3fbf7f"/></svg><b>التجربة لسه ما بدأتش</b><span>أول ما الجهاز يبدأ يبعت قراءات هتظهر هنا.</span></div>
+<div id="live" style="display:none">
+<div class="stats"><div class="stat"><i id="vt">--</i><span>الحرارة °م</span></div><div class="stat"><i id="vh">--</i><span>الرطوبة %</span></div></div>
+<div class="card"><h2>منحنى الحرارة</h2><svg id="ch" viewBox="0 0 300 120" width="100%"></svg><p style="font-size:12px;color:var(--mut)">المنطقة الخضرا = المدى المقبول 22–26°م</p></div>
+<div class="card"><h2>آخر القراءات</h2><table id="tb"><tr><th>الوقت</th><th>حرارة</th><th>رطوبة</th></tr></table></div>
+</div>
+<div class="note" id="cfgnote">لم يتم ربط قناة ThingSpeak بعد. الرقم بيتحط في أول الملف (CONFIG).</div>
+</section>
+
+<section id="t2">
+<div class="card"><h2>📷 صور التجربة</h2><p>الصور اليومية هتتضاف هنا بعد بدء التجربة. نفس الزاوية ونفس الإضاءة كل يوم.</p>
+<div class="slot">اليوم 1</div><div class="slot">اليوم 4</div><div class="slot">اليوم 7</div></div>
+<div class="note">الصور اللي في ملف البحث توضيحية بس، مش من تجربتنا.</div>
+</section>
+
+<section id="t3">
+<div class="card"><h2>عن المشروع</h2><p>مشروع مدرسي بيجمع بين زراعة الأنسجة النباتية وجهاز مراقبة ذكي رخيص بيراقب الحرارة والرطوبة ويصوّر النمو.</p></div>
+<div class="card"><h2>مكونات الجهاز</h2><ul><li>ESP32 للتحكم والاتصال</li><li>حساس DHT22 للحرارة والرطوبة</li><li>كاميرا للصور اليومية</li><li>ThingSpeak لعرض القراءات</li></ul></div>
+<div class="note"><b>ملاحظات أمانة علمية:</b><br>• التصميمات المقترحة لسه ما اتجربتش.<br>• التجربة خطة بس، ومفيش نتائج متسجلة.<br>• دقة DHT22 محدودة وبتحتاج معايرة.<br>• الأرقام في الخطة قيم مثال من البحث.</div>
+</section>
+</main>
+<nav id="nav"><button class="on" data-t="0">🏠<br>الرئيسية</button><button data-t="1">📈<br>القراءات</button><button data-t="2">📷<br>الصور</button><button data-t="3">ℹ️<br>عن المشروع</button></nav>
+<script>
+var S=document.querySelectorAll("section"),B=document.querySelectorAll("nav button");
+B.forEach(function(b){b.onclick=function(){var i=+b.dataset.t;S.forEach(function(s,j){s.classList.toggle("on",i==j)});B.forEach(function(x){x.classList.toggle("on",x==b)});scrollTo(0,0);if(i==1)fetchData()}});
+if(/^#[0-3]$/.test(location.hash))B[+location.hash[1]].click();
+var $=function(i){return document.getElementById(i)},done=0;
+function fetchData(){
+ if(!CONFIG.THINGSPEAK_CHANNEL_ID||done)return;
+ $("cfgnote").style.display="none";$("load").className="load on";
+ var u="https://api.thingspeak.com/channels/"+CONFIG.THINGSPEAK_CHANNEL_ID+"/feeds.json?results="+CONFIG.RESULTS+(CONFIG.THINGSPEAK_READ_KEY?"&api_key="+CONFIG.THINGSPEAK_READ_KEY:"");
+ fetch(u).then(function(r){return r.json()}).then(function(d){
+  $("load").className="load";var f=(d.feeds||[]).filter(function(x){return x["field"+CONFIG.FIELD_TEMP]!=null});
+  if(!f.length)return;done=1;$("empty").style.display="none";$("live").style.display="block";
+  var T=f.map(function(x){return+x["field"+CONFIG.FIELD_TEMP]}),H=f.map(function(x){return+x["field"+CONFIG.FIELD_HUM]}),l=f.length-1;
+  $("vt").textContent=T[l].toFixed(1);$("vh").textContent=H[l].toFixed(0);
+  var lo=Math.min(20,Math.min.apply(0,T)),hi=Math.max(28,Math.max.apply(0,T)),y=function(v){return 110-(v-lo)/(hi-lo)*100};
+  var p=T.map(function(v,i){return(i/Math.max(1,l)*290+5)+","+y(v)}).join(" ");
+  $("ch").innerHTML='<rect x="0" y="'+y(26)+'" width="300" height="'+(y(22)-y(26))+'" fill="#3fbf7f33"/><polyline fill="none" stroke="#0b5ea8" stroke-width="2" points="'+p+'"/>';
+  var h="";f.slice(-8).reverse().forEach(function(x){var t=new Date(x.created_at);h+="<tr><td>"+t.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})+"</td><td>"+(+x["field"+CONFIG.FIELD_TEMP]).toFixed(1)+"</td><td>"+(+x["field"+CONFIG.FIELD_HUM]).toFixed(0)+"</td></tr>"});
+  $("tb").innerHTML+=h;
+ }).catch(function(){$("load").className="load";$("cfgnote").style.display="block";$("cfgnote").textContent="تعذر تحميل القراءات، جرب تاني."});
+}
+</script>
+</body></html>
