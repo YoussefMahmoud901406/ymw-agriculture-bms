@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>زراعة الأنسجة النباتية</title>
 <script>
-/* ===== إعدادات ThingSpeak (غيّر هنا بس) =====
-   اكتب رقم القناة (Channel ID) هنا عشان القراءات الحية تشتغل.
-   لو سيبته فاضي مفيش أي اتصال بالنت. */
+/* ===== إعدادات ThingSpeak =====
+   متكتبش أي مفاتيح (Read/Write Key) في الملف ده أبدًا:
+   الريبو عام وأي حاجة هنا بتظهر لكل الزوار.
+   ربط القراءات الحية هيتعمل لاحقًا بطريقة آمنة من غير مفاتيح في الصفحة. */
 var CONFIG = {
   THINGSPEAK_CHANNEL_ID: "",   // مثال: "1234567"
   THINGSPEAK_READ_KEY: "",     // لو القناة خاصة
@@ -46,6 +47,11 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:6px;tex
 nav{position:fixed;bottom:0;inset-inline:0;background:#fff;display:flex;box-shadow:0 -2px 12px #0b5ea822;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;background:none;padding:10px 2px 8px;font:inherit;font-size:12.5px;color:var(--mut)}
 nav button.on{color:var(--b);font-weight:700;box-shadow:inset 0 3px 0 var(--c)}
+.hero{width:100%;border-radius:16px;margin-bottom:12px;box-shadow:0 2px 8px #0b5ea814;display:block}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.gal figure{margin:0}
+.gal img{width:100%;height:130px;object-fit:cover;border-radius:12px;display:block}
+.gal figcaption{font-size:11.5px;color:var(--mut);text-align:center;margin-top:2px}
 </style>
 </head>
 <body>
@@ -55,6 +61,7 @@ nav button.on{color:var(--b);font-weight:700;box-shadow:inset 0 3px 0 var(--c)}
 </header>
 <main>
 <section id="t0" class="on">
+<img class="hero" src="1-photo-jars.jpg" alt="شتلات زراعة الأنسجة جوه برطمانات معقمة">
 <div class="card"><h2>🌱 إيه هي زراعة الأنسجة؟</h2><p>تقنية بنزرع فيها جزء صغير من النبات (اسمه explant) في وسط غذائي معقم جوه برطمان، عشان يطلع منه نباتات جديدة متطابقة ومن غير أمراض. العالم بيستخدمها لإنتاج أعداد كبيرة من الشتلات بسرعة وفي مساحة صغيرة.</p>
 <div class="chips"><span class="chip">وسط MS</span><span class="chip">تعقيم</span><span class="chip">22–26°م</span><span class="chip">إضاءة 16/8 ساعة</span></div></div>
 <div class="card"><h2>📟 جهاز المراقبة الذكي</h2><p>لوحة ESP32 مع حساس DHT22 (حرارة ورطوبة) وكاميرا. بتسجل القراءات بشكل دوري، وتبعتها لـ ThingSpeak، وتصوّر النبات كل يوم، وتنبّه لو الحرارة خرجت عن 22–26°م.</p></div>
@@ -70,13 +77,19 @@ nav button.on{color:var(--b);font-weight:700;box-shadow:inset 0 3px 0 var(--c)}
 <div class="card"><h2>منحنى الحرارة</h2><svg id="ch" viewBox="0 0 300 120" width="100%"></svg><p style="font-size:12px;color:var(--mut)">المنطقة الخضرا = المدى المقبول 22–26°م</p></div>
 <div class="card"><h2>آخر القراءات</h2><table id="tb"><tr><th>الوقت</th><th>حرارة</th><th>رطوبة</th></tr></table></div>
 </div>
-<div class="note" id="cfgnote">لم يتم ربط قناة ThingSpeak بعد. الرقم بيتحط في أول الملف (CONFIG).</div>
+<div class="note" id="cfgnote">القراءات الحية لسه ما اتربطتش. هتتربط لاحقًا بطريقة آمنة، من غير ما نحط أي مفاتيح سرية جوه صفحة الموقع.</div>
 </section>
 
 <section id="t2">
 <div class="card"><h2>📷 صور التجربة</h2><p>الصور اليومية هتتضاف هنا بعد بدء التجربة. نفس الزاوية ونفس الإضاءة كل يوم.</p>
 <div class="slot">اليوم 1</div><div class="slot">اليوم 4</div><div class="slot">اليوم 7</div></div>
-<div class="note">الصور اللي في ملف البحث توضيحية بس، مش من تجربتنا.</div>
+<div class="card"><h2>🌿 صور توضيحية</h2>
+<div class="gal">
+<figure style="grid-column:1/-1"><img src="2-photo-room.jpg" alt="غرفة حضانة مضيئة مليانة نباتات خضرا" style="height:150px;object-position:center 25%"><figcaption>غرفة الحضانة</figcaption></figure>
+<figure><img src="3-photo-shelves.jpg" alt="برطمانات الزراعة على الأرفف تحت الإضاءة"><figcaption>البرطمانات على الأرفف</figcaption></figure>
+<figure><img src="1-photo-jars.jpg" alt="شتلات خضرا جوه برطمانات معقمة"><figcaption>شتلات في البرطمانات</figcaption></figure>
+</div></div>
+<div class="note">الصور دي توضيحية بس، مش من تجربتنا. أول ما التجربة تبدأ هنحط صورنا مكانها.</div>
 </section>
 
 <section id="t3">
